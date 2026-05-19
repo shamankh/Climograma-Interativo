@@ -657,6 +657,43 @@ const BUILD=[
   ],
   precip:[160,200,280,320,240,160,80,40,0,0,0,80],
   temp:[27,27,27,27,27,27,27,27,28,29,29,28]
+},{
+  city:'Sua Cidade',
+  climate:'Atividade Coletiva',
+  custom:true,
+  cityName:'',
+  cityClimate:'',
+  intro:'Pesquisem na internet (em sites como CLIMATE-DATA.ORG) ou usem dados meteorológicos da região para preencher a tabela. Depois, montem o climograma da sua cidade juntos com a turma!',
+  tableP:[
+    {m:'Janeiro',  v:0, desc:''},
+    {m:'Fevereiro',v:0, desc:''},
+    {m:'Março',    v:0, desc:''},
+    {m:'Abril',    v:0, desc:''},
+    {m:'Maio',     v:0, desc:''},
+    {m:'Junho',    v:0, desc:''},
+    {m:'Julho',    v:0, desc:''},
+    {m:'Agosto',   v:0, desc:''},
+    {m:'Setembro', v:0, desc:''},
+    {m:'Outubro',  v:0, desc:''},
+    {m:'Novembro', v:0, desc:''},
+    {m:'Dezembro', v:0, desc:''}
+  ],
+  tableT:[
+    {m:'Janeiro',  v:20, desc:''},
+    {m:'Fevereiro',v:20, desc:''},
+    {m:'Março',    v:20, desc:''},
+    {m:'Abril',    v:20, desc:''},
+    {m:'Maio',     v:20, desc:''},
+    {m:'Junho',    v:20, desc:''},
+    {m:'Julho',    v:20, desc:''},
+    {m:'Agosto',   v:20, desc:''},
+    {m:'Setembro', v:20, desc:''},
+    {m:'Outubro',  v:20, desc:''},
+    {m:'Novembro', v:20, desc:''},
+    {m:'Dezembro', v:20, desc:''}
+  ],
+  precip:[0,0,0,0,0,0,0,0,0,0,0,0],
+  temp:[20,20,20,20,20,20,20,20,20,20,20,20]
 }
 ];
 
@@ -750,8 +787,26 @@ function renderB(){
     return `<div class="${c}" onclick="goStep(${i})">${name}</div>`;
   }).join('');
 
-  // --- STEP 0: table with all values ---
-  const tableRows=d.tableP.map((row,i)=>`
+  // --- STEP 0: table with all values (or editable for custom city) ---
+  const tableRows=d.tableP.map((row,i)=>{
+    if(d.custom){
+      return `
+    <tr>
+      <td style="padding:6px 10px;font-weight:600;color:var(--txt);font-size:14px;white-space:nowrap">${row.m}</td>
+      <td style="padding:6px 10px;text-align:center">
+        <input type="number" min="0" max="600" value="${row.v}" onchange="updateCustomP(${i},this.value)"
+          style="width:80px;padding:4px 8px;border:1px solid var(--blue);border-radius:6px;background:var(--info-bg);color:var(--blue);font-weight:700;font-size:14px;text-align:center;font-family:inherit"/>
+        <span style="color:var(--blue);font-weight:600;font-size:13px;margin-left:3px">mm</span>
+      </td>
+      <td style="padding:6px 10px"></td>
+      <td style="padding:6px 10px;text-align:center">
+        <input type="number" min="-20" max="50" value="${d.tableT[i].v}" onchange="updateCustomT(${i},this.value)"
+          style="width:60px;padding:4px 8px;border:1px solid var(--pink);border-radius:6px;background:#fce7f3;color:var(--pink);font-weight:700;font-size:14px;text-align:center;font-family:inherit"/>
+        <span style="color:var(--pink);font-weight:600;font-size:13px;margin-left:3px">°C</span>
+      </td>
+    </tr>`;
+    }
+    return `
     <tr>
       <td style="padding:6px 10px;font-weight:600;color:var(--txt);font-size:14px;white-space:nowrap">${row.m}</td>
       <td style="padding:6px 10px;text-align:center">
@@ -761,9 +816,51 @@ function renderB(){
       <td style="padding:6px 10px;text-align:center">
         <span style="display:inline-block;background:#fce7f3;color:var(--pink);font-weight:700;font-size:15px;padding:3px 12px;border-radius:6px">${d.tableT[i].v}°C</span>
       </td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 
-  const step0=`<div class="build-step ${s.step===0?'active':''}">
+  const step0=d.custom?`<div class="build-step ${s.step===0?'active':''}">
+    <div class="step-title">Passo 1 — Identifiquem a cidade e preencham os dados</div>
+    <div class="step-desc">Esta atividade é colaborativa! O(a) professor(a) e a turma vão escolher uma cidade e pesquisar juntos os dados climáticos. Preencham os campos abaixo:</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:700;color:var(--txt2);margin-bottom:5px">🏙️ Nome da cidade:</label>
+        <input type="text" placeholder="Ex: São Bernardo do Campo – SP" value="${d.cityName||''}" onchange="updateCustomName(this.value)"
+          style="width:100%;padding:10px 14px;border:2px solid var(--blue);border-radius:var(--r);background:var(--card);color:var(--txt);font-weight:700;font-size:15px;font-family:inherit"/>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:700;color:var(--txt2);margin-bottom:5px">🌤️ Tipo de clima:</label>
+        <input type="text" placeholder="Ex: Clima Tropical de Altitude" value="${d.cityClimate||''}" onchange="updateCustomClimate(this.value)"
+          style="width:100%;padding:10px 14px;border:2px solid var(--pink);border-radius:var(--r);background:var(--card);color:var(--txt);font-weight:600;font-size:15px;font-family:inherit"/>
+      </div>
+    </div>
+
+    <div class="step-desc" style="margin-top:1.25rem">Agora preencham a tabela com os dados de precipitação (mm) e temperatura (°C) de cada mês. Pesquisem em sites como <a href="https://pt.climate-data.org/" target="_blank" style="color:var(--info-txt);font-weight:600">climate-data.org</a> ou nos dados do INMET.</div>
+
+    <div style="overflow-x:auto;margin:1rem 0">
+      <table style="width:100%;border-collapse:collapse;border:0.5px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--card)">
+        <thead>
+          <tr style="background:var(--card2)">
+            <th style="padding:8px 10px;text-align:left;font-size:13px;color:var(--txt2);font-weight:600">Mês</th>
+            <th style="padding:8px 10px;text-align:center;font-size:13px;color:var(--blue);font-weight:700">Precipitação</th>
+            <th style="padding:8px 10px"></th>
+            <th style="padding:8px 10px;text-align:center;font-size:13px;color:var(--pink);font-weight:700">Temperatura</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+
+    <div class="card-sm" style="border-left:4px solid #4A90D9;background:var(--info-bg)">
+      <strong style="color:var(--info-txt);font-size:14px">💡 Dica para o(a) professor(a):</strong>
+      <span style="font-size:14px;color:var(--info-txt)"> Conduza a pesquisa em sala, projetando o site escolhido. Os alunos digitam os valores diretamente nos campos acima. Depois, nos próximos passos, eles montam o climograma com os valores digitados.</span>
+    </div>
+
+    <div class="next-step-row">
+      <button class="btn btn-p" onclick="goStep(1)">Dados preenchidos! Montar as barras →</button>
+    </div>
+  </div>`:`<div class="build-step ${s.step===0?'active':''}">
     <div class="step-title">Passo 1 — Leia os dados do climograma</div>
     <div class="step-desc">Leia com atenção a tabela abaixo. Ela traz a <strong style="color:var(--blue)">precipitação (mm)</strong> e a <strong style="color:var(--pink)">temperatura (°C)</strong> de cada mês de <strong>${d.city}</strong>. Você vai usar esses valores para montar o climograma nos próximos passos.</div>
     <div style="overflow-x:auto;margin:1rem 0">
@@ -852,19 +949,42 @@ function renderB(){
   // --- STEP 3: verify ---
   let resHTML='';
   if(s.result){
-    const pct=Math.round((s.result.pOk+s.result.tOk)/24*100);
-    const isOk=pct>=80;
-    resHTML=`<div class="res-fb ${isOk?'ok':'partial'} show">
-      <strong>${isOk?'✓ Parabéns! Climograma correto!':'! Quase lá — alguns valores precisam de ajuste.'}</strong><br>
-      <span style="font-size:14px">
-        Precipitação: <strong>${s.result.pOk}/12</strong> meses corretos &nbsp;|&nbsp;
-        Temperatura: <strong>${s.result.tOk}/12</strong> pontos corretos &nbsp;(${pct}% de acerto)
-      </span>
-      ${!isOk?'<br><span style="font-size:13px">Volte ao Passo 2 ou Passo 3, releia a tabela de valores e corrija os meses que erraram.</span>':''}
-    </div>`;
+    if(d.custom){
+      resHTML=`<div class="res-fb ok show">
+        <strong>🎉 Climograma de ${d.cityName||'sua cidade'} construído!</strong><br>
+        <span style="font-size:14px">Parabéns, turma! Vocês construíram juntos o climograma da sua cidade. Agora vale a reflexão coletiva:</span>
+        <ul style="margin:.5rem 0 0 1.25rem;font-size:14px;line-height:1.7">
+          <li>Qual foi o mês mais chuvoso? E o mais seco?</li>
+          <li>Qual o mês mais quente? E o mais frio?</li>
+          <li>O clima de <strong>${d.cityName||'nossa cidade'}</strong> tem uma estação chuvosa bem definida?</li>
+          <li>Esse clima se parece com qual das outras cidades estudadas (São Paulo, Manaus, Curitiba ou Fortaleza)?</li>
+        </ul>
+      </div>`;
+    } else {
+      const pct=Math.round((s.result.pOk+s.result.tOk)/24*100);
+      const isOk=pct>=80;
+      resHTML=`<div class="res-fb ${isOk?'ok':'partial'} show">
+        <strong>${isOk?'✓ Parabéns! Climograma correto!':'! Quase lá — alguns valores precisam de ajuste.'}</strong><br>
+        <span style="font-size:14px">
+          Precipitação: <strong>${s.result.pOk}/12</strong> meses corretos &nbsp;|&nbsp;
+          Temperatura: <strong>${s.result.tOk}/12</strong> pontos corretos &nbsp;(${pct}% de acerto)
+        </span>
+        ${!isOk?'<br><span style="font-size:13px">Volte ao Passo 2 ou Passo 3, releia a tabela de valores e corrija os meses que erraram.</span>':''}
+      </div>`;
+    }
   }
 
-  const step3=`<div class="build-step ${s.step===3?'active':''}">
+  const step3=d.custom?`<div class="build-step ${s.step===3?'active':''}">
+    <div class="step-title">Passo 4 — Analisem o climograma de ${d.cityName||'sua cidade'}</div>
+    <div class="step-desc">O climograma da sua cidade está pronto! Clique em <strong>Concluir construção</strong> para abrir as perguntas de análise e discussão em sala.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:.75rem 0">
+      <button class="btn" onclick="goStep(0)">← Ver tabela</button>
+      <button class="btn" onclick="goStep(1)">← Barras</button>
+      <button class="btn" onclick="goStep(2)">← Temperatura</button>
+      <button class="btn btn-p" onclick="verifyB()">Concluir construção</button>
+    </div>
+    ${resHTML}
+  </div>`:`<div class="build-step ${s.step===3?'active':''}">
     <div class="step-title">Passo 4 — Verifique se acertou</div>
     <div class="step-desc">Seu climograma está acima. Compare com os valores da tabela do Passo 1 e clique em <strong>Verificar resposta</strong> para confirmar quantos meses estão corretos.</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:.75rem 0">
@@ -878,8 +998,8 @@ function renderB(){
 
   document.getElementById('bcontent').innerHTML=`
     <div class="card">
-      <div style="font-size:17px;font-weight:700;text-align:center;color:var(--txt)">${d.city}</div>
-      <div style="font-size:13px;color:var(--txt3);text-align:center;margin-bottom:1rem">${d.climate}</div>
+      <div style="font-size:17px;font-weight:700;text-align:center;color:var(--txt)">${d.custom ? (d.cityName || '✏️ Defina o nome da cidade no Passo 1') : d.city}</div>
+      <div style="font-size:13px;color:var(--txt3);text-align:center;margin-bottom:1rem">${d.custom ? (d.cityClimate || 'Defina o tipo de clima no Passo 1') : d.climate}</div>
       <div class="legend-row" style="margin-bottom:.6rem">
         <div class="leg"><div class="leg-bar"></div> Precipitação (mm) — eixo direito</div>
         <div class="leg"><div class="leg-line"></div> Temperatura (°C) — eixo esquerdo</div>
@@ -907,10 +1027,45 @@ function adjT(i,delta){
 }
 function verifyB(){
   const s=bState[bActive],d=BUILD[bActive];
+  if(d.custom){
+    // Custom city: just mark as completed, no scoring
+    s.result={pOk:12,tOk:12,custom:true};
+    renderB();
+    return;
+  }
   let pOk=0,tOk=0;
   d.precip.forEach((p,i)=>{if(Math.abs(s.precip[i]-p)<=40)pOk++;});
   d.temp.forEach((t,i)=>{if(Math.abs(s.temp[i]-t)<=1)tOk++;});
   s.result={pOk,tOk};renderB();
+}
+
+/* ─── Custom city updates (Sua Cidade) ─── */
+function updateCustomName(val){
+  const d=BUILD[bActive];
+  if(d.custom){d.cityName=val;renderB();}
+}
+function updateCustomClimate(val){
+  const d=BUILD[bActive];
+  if(d.custom){d.cityClimate=val;renderB();}
+}
+function updateCustomP(i,val){
+  const d=BUILD[bActive],s=bState[bActive];
+  if(d.custom){
+    const v=Math.max(0,Math.min(600,parseInt(val)||0));
+    d.tableP[i].v=v;
+    d.precip[i]=v;
+    s.result=null;
+    // Keep input focus by not re-rendering until blur
+  }
+}
+function updateCustomT(i,val){
+  const d=BUILD[bActive],s=bState[bActive];
+  if(d.custom){
+    const v=Math.max(-20,Math.min(50,parseInt(val)||0));
+    d.tableT[i].v=v;
+    d.temp[i]=v;
+    s.result=null;
+  }
 }
 
 renderQ();
